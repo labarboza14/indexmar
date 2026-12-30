@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndexMar — Estabilidade de Balneabilidade em Florianópolis (2026)</title>
+  <meta name="description" content="Índice de Estabilidade (0 a 100) da balneabilidade de Florianópolis a partir do histórico oficial de 2026 do IMA-SC. Além da foto do boletim: o filme de 12 meses por ponto de coleta." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <span class="eyebrow">Dados Públicos · Florianópolis 2026</span>
+        <h1>IndexMar</h1>
+        <p class="subtitle">
+          Além da foto do boletim: o filme de 12 meses de cada ponto de coleta oficial do IMA-SC.
+        </p>
+      </div>
+      <div class="header-meta" id="header-meta">
+        <span>Carregando base oficial…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Resumo geral de 2026">
+      <article class="kpi-card">
+        <span class="kpi-label">Pontos monitorados</span>
+        <strong class="kpi-value" id="kpi-total">—</strong>
+        <span class="kpi-sub" id="kpi-balnearios">—</span>
+      </article>
+      <article class="kpi-card kpi-estavel">
+        <span class="kpi-label">Estáveis (80–100)</span>
+        <strong class="kpi-value" id="kpi-estavel">—</strong>
+        <span class="kpi-sub">Historicamente confiáveis</span>
+      </article>
+      <article class="kpi-card kpi-oscilante">
+        <span class="kpi-label">Oscilantes (50–79)</span>
+        <strong class="kpi-value" id="kpi-oscilante">—</strong>
+        <span class="kpi-sub">Alternam ao longo do ano</span>
+      </article>
+      <article class="kpi-card kpi-critico">
+        <span class="kpi-label">Críticos (0–49)</span>
+        <strong class="kpi-value" id="kpi-critico">—</strong>
+        <span class="kpi-sub">Predominantemente impróprios</span>
+      </article>
+    </section>
+
+    <!-- IMA-SC Safety Notice -->
+    <section class="notice-banner" role="note" aria-label="Aviso metodológico e sanitário">
+      <strong>Leitura responsável:</strong> o IndexMar mede o <em>comportamento histórico</em> de cada ponto ao longo de 2026 e <strong>não substitui</strong> o boletim oficial do dia. Conforme orientação técnica do IMA-SC, evite o banho de mar nas <strong>24h a 48h após chuvas intensas</strong> e em áreas com floração de algas.
+      <a href="https://balneabilidade.ima.sc.gov.br/" target="_blank" rel="noopener noreferrer">Consultar boletim oficial do IMA-SC ↗</a>
+    </section>
+
+    <!-- Curated Quick Filters -->
+    <section class="presets" aria-label="Recortes rápidos">
+      <span class="presets-label">Explorar recortes:</span>
+      <button type="button" class="preset-btn active" data-preset="all">Todos os pontos</button>
+      <button type="button" class="preset-btn" data-preset="oscillating">Mais oscilantes</button>
+      <button type="button" class="preset-btn" data-preset="ingleses">Contraste: Praia dos Ingleses</button>
+      <button type="button" class="preset-btn" data-preset="perfect">Nota 100 em 2026</button>
+      <button type="button" class="preset-btn" data-preset="special">Complementar / Suspenso</button>
+    </section>
+
+    <!-- Interactive Controls -->
+    <section class="controls" aria-label="Filtros de busca">
+      <div class="control-group control-search">
+        <label for="search-input">Buscar praia, ponto ou rua</label>
+        <input type="search" id="search-input" placeholder="Ex.: Ingleses, Ponto 27, Rendeiras…" autocomplete="off" />
+      </div>
+
+      <div class="control-group">
+        <label for="balneario-select">Balneário</label>
+        <select id="balneario-select">
+          <option value="all">Todos os balneários</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="faixa-select">Faixa de estabilidade</label>
+        <select id="faixa-select">
+          <option value="all">Todas as faixas</option>
+          <option value="Estável">Estável (80–100)</option>
+          <option value="Oscilante">Oscilante (50–79)</option>
+          <option value="Crítico">Crítico (0–49)</option>
+          <option value="Histórico insuficiente">Histórico insuficiente</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="categoria-select">Categoria IMA</label>
+        <select id="categoria-select">
+          <option value="all">Todas</option>
+          <option value="regular">Programa Regular</option>
+          <option value="complementar">Complementar</option>
+          <option value="suspenso">Suspenso</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sort-select">Ordenar por</label>
+        <select id="sort-select">
+          <option value="score-desc">Maior índice</option>
+          <option value="score-asc">Menor índice</option>
+          <option value="transitions-desc">Mais viradas de status</option>
+          <option value="name-asc">Nome da praia (A–Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <p id="results-count" aria-live="polite">Carregando pontos…</p>
+      <div class="legend" aria-label="Legenda da linha do tempo">
+        <span><i class="dot dot-ok"></i> Própria</span>
+        <span><i class="dot dot-bad"></i> Imprópria</span>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <section id="cards-grid" class="cards-grid" aria-label="Lista de pontos de coleta"></section>
+
+    <!-- Methodology & Auditability -->
+    <section class="methodology" id="metodologia">
+      <h2>Metodologia, Qualidade e Governança dos Dados</h2>
+      <div class="method-grid">
+        <article class="method-card">
+          <h3>Fórmula do IndexMar (0 a 100)</h3>
+          <p class="formula-box"><code>IndexMar = 0,60 × P + 0,25 × (P × E / 100) + 0,15 × S</code></p>
+          <ul>
+            <li><strong>P — Permanência (60%):</strong> percentual de coletas como <em>Própria</em> no ano.</li>
+            <li><strong>E — Estabilidade ponderada (25%):</strong> mede a ausência de trocas consecutivas de status, ponderada por <em>P</em> para que pontos 0% próprios não recebam pontuação.</li>
+            <li><strong>S — Sequência recente (15%):</strong> taxa de aprovação nas últimas 4 coletas.</li>
+          </ul>
+        </article>
+
+        <article class="method-card">
+          <h3>Travas de QA aplicadas no pipeline</h3>
+          <ul>
+            <li><strong>Amostra mínima:</strong> exige pelo menos <code>8</code> coletas para emitir nota; abaixo disso classifica como <em>Histórico insuficiente</em>.</li>
+            <li><strong>Limpeza automática:</strong> normaliza nomes duplicados de praias (espaços extras e artigos), corrige cabeçalhos com erro de digitação e preserva qualificadores de <em>E. coli</em> (<code>&lt;10</code>, <code>&gt;24196</code>).</li>
+            <li><strong>Separação oficial:</strong> etiqueta pontos de <em>Monitoramento Complementar</em> e <em>Suspenso</em> fora do cálculo regular da Resolução CONAMA nº 274/2000.</li>
+            <li><strong>Deduplicação defensiva:</strong> garante unicidade por <code>(ponto_id, data)</code> para evitar contagem dupla em casos de amostra perdida.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="audit-box" id="audit-box">
+        <span>Carregando metadados de auditoria…</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>IndexMar</strong> — Projeto aberto de Produto, Dados e Governança por Glória Barboza.
+      </p>
+      <p>
+        <a href="https://github.com/labarboza14/indexmar" target="_blank" rel="noopener noreferrer">Código e testes no GitHub ↗</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
