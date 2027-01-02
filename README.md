@@ -1,8 +1,4 @@
-Aqui está o `README.md` completo, revisado, **sem travessões**, com o bloco de código fechado corretamente e pronto para copiar e colar direto no GitHub.
 
-Use o botão **Copy** no canto superior direito da caixa abaixo para levar toda a formatação intacta:
-
-```markdown
 # IndexMar: Estabilidade de Balneabilidade em Florianópolis
 
 [![Deploy IndexMar Pages](https://github.com/labarboza14/indexmar/actions/workflows/pages.yml/badge.svg)](https://github.com/labarboza14/indexmar/actions/workflows/pages.yml)
