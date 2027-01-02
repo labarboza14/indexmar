@@ -4,7 +4,7 @@
 
 **Para além da fotografia do boletim:** o IndexMar apresenta o comportamento histórico da balneabilidade de **Florianópolis** ao longo de 2026 a partir dos dados oficiais do **IMA-SC**, transformando coletas semanais em um Índice de Estabilidade de `0` a `100`.
 
-🌐 **Acesse o painel ao vivo:** [https://labarboza14.github.io/indexmar/](https://labarboza14.github.io/indexmar/)
+**Acesse o painel ao vivo:** [https://labarboza14.github.io/indexmar/](https://labarboza14.github.io/indexmar/)
 
 ---
 
