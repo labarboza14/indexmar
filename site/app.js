@@ -389,10 +389,33 @@ async function init() {
     const [resp, coordsResp] = await Promise.all([
       fetch("./data/metrics.json", { cache: "no-store" }),
       fetch("./data/coords_florianopolis.json", { cache: "no-store" }).catch(() => null),
-    ]);
+  ]);
     if (coordsResp && coordsResp.ok) {
-      coordsLookup = await coordsResp.json();
+      const rawCoords = await coordsResp.json();
+      if (Array.isArray(rawCoords)) {
+        const lookup = {};
+        rawCoords
+          .filter((r) => r.MUNICIPIO === "Florianópolis" && r.LATITUDE && r.LONGITUDE)
+          .forEach((r) => {
+            const num = normPontoNum(r.PONTO_NOME);
+            const baln = normBaln(r.BALNEARIO);
+            const entry = {
+              ponto_id: r.PONTO_NOME,
+              balneario: r.BALNEARIO,
+              lat: parseFloat(r.LATITUDE),
+              lon: parseFloat(r.LONGITUDE),
+            };
+            lookup[`${num}|${baln}`] = entry;
+            if (!lookup[`p_${num}`]) {
+              lookup[`p_${num}`] = { lat: entry.lat, lon: entry.lon };
+            }
+          });
+        coordsLookup = lookup;
+      } else {
+        coordsLookup = rawCoords;
+      }
     }
+    
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     state.metadata = data.metadata;
