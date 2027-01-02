@@ -1,7 +1,7 @@
 [README.md](https://github.com/user-attachments/files/37024633/README.md)
 # IndexMar — Estabilidade de Balneabilidade (Florianópolis 2026)
 
-[![IndexMar CI](https://github.com/labarboza14/indexmar/actions/workflows/ci.yml/badge.svg)](https://github.com/labarboza14/indexmar/actions/workflows/ci.yml)
+[![Deploy IndexMar Pages](https://github.com/labarboza14/indexmar/actions/workflows/pages.yml/badge.svg)](https://github.com/labarboza14/indexmar/actions/workflows/pages.yml)
 
 **Aplicação publicada:** [labarboza14.github.io/indexmar](https://labarboza14.github.io/indexmar/)
 
