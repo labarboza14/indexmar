@@ -1,3 +1,90 @@
+
+let mapInstance = null;
+let markersLayer = null;
+let coordsLookup = {};
+
+function normBaln(s) {
+  return String(s || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase()
+    .replace("praia do cachoeira", "praia da cachoeira");
+}
+
+function normPontoNum(s) {
+  const m = String(s || "").match(/(\d+)/);
+  return m ? String(Number(m[1])) : "";
+}
+
+function getCoords(p) {
+  const num = normPontoNum(p.ponto_id);
+  const exact = coordsLookup[`${num}|${normBaln(p.balneario)}`];
+  if (exact) return exact;
+  return coordsLookup[`p_${num}`] || null;
+}
+
+function faixaColor(faixa) {
+  if (faixa === "Estável") return "#047857";
+  if (faixa === "Oscilante") return "#b45309";
+  if (faixa === "Crítico") return "#be123c";
+  return "#475569";
+}
+
+function googleMapsUrl(p) {
+  const c = getCoords(p);
+  if (c && typeof c.lat === "number" && typeof c.lon === "number") {
+    return `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`;
+  }
+  const q = encodeURIComponent(`${p.balneario}, ${p.localizacao}, Florianópolis, SC`);
+  return `https://www.google.com/maps/search/?api=1&query=${q}`;
+}
+
+function initMap() {
+  if (!els.mapEl || typeof L === "undefined") return;
+  mapInstance = L.map("map", { scrollWheelZoom: false }).setView([-27.59, -48.50], 11);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "&copy; OpenStreetMap",
+  }).addTo(mapInstance);
+  markersLayer = L.layerGroup().addTo(mapInstance);
+}
+
+function renderMapMarkers(list) {
+  if (!mapInstance || !markersLayer) return;
+  markersLayer.clearLayers();
+  const bounds = [];
+
+  list.forEach((p) => {
+    const c = getCoords(p);
+    if (!c) return;
+    const marker = L.circleMarker([c.lat, c.lon], {
+      radius: 7,
+      fillColor: faixaColor(p.faixa),
+      color: "#ffffff",
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.92,
+    });
+
+    marker.bindPopup(`
+      <div class="popup-content">
+        <strong>${escapeHtml(p.balneario)}</strong> · ${escapeHtml(p.ponto_id)}<br/>
+        Índice: <strong>${formatScore(p.score)}</strong> (${escapeHtml(p.faixa)})<br/>
+        <small>${escapeHtml(p.localizacao)}</small><br/>
+        <a class="popup-maps-btn" href="${googleMapsUrl(p)}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps ↗</a>
+      </div>
+    `);
+    marker.addTo(markersLayer);
+    bounds.push([c.lat, c.lon]);
+  });
+
+  if (bounds.length > 0 && bounds.length < state.pontos.length) {
+    mapInstance.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+  } else if (bounds.length === state.pontos.length) {
+    mapInstance.setView([-27.59, -48.50], 11);
+  }
+}
+
 const state = {
   metadata: null,
   pontos: [],
@@ -24,6 +111,7 @@ const els = {
   resultsCount: document.getElementById("results-count"),
   cardsGrid: document.getElementById("cards-grid"),
   auditBox: document.getElementById("audit-box"),
+  mapEl: document.getElementById("map"),
   presetBtns: document.querySelectorAll(".preset-btn"),
 };
 
@@ -195,6 +283,10 @@ function renderCards() {
         </div>
       </div>
 
+      <div class="card-actions">
+        <a class="maps-link" href="${googleMapsUrl(p)}" target="_blank" rel="noopener noreferrer">Ver no Google Maps ↗</a>
+      </div>
+
       <div class="timeline-wrap">
         <div class="timeline-header">
           <span>Histórico 2026 (${p.n_coletas} coletas)</span>
@@ -237,6 +329,7 @@ function renderCards() {
 
   els.cardsGrid.innerHTML = "";
   els.cardsGrid.appendChild(fragment);
+  renderMapMarkers(list);
 }
 
 function applyPreset(preset) {
@@ -293,7 +386,13 @@ function bindEvents() {
 
 async function init() {
   try {
-    const resp = await fetch("./data/metrics.json", { cache: "no-store" });
+    const [resp, coordsResp] = await Promise.all([
+      fetch("./data/metrics.json", { cache: "no-store" }),
+      fetch("./data/coords_florianopolis.json", { cache: "no-store" }).catch(() => null),
+    ]);
+    if (coordsResp && coordsResp.ok) {
+      coordsLookup = await coordsResp.json();
+    }
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     state.metadata = data.metadata;
@@ -301,6 +400,7 @@ async function init() {
 
     renderMetadata(state.metadata);
     populateBalnearios(state.pontos);
+    initMap();
     bindEvents();
     renderCards();
   } catch (err) {
